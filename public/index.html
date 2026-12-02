@@ -15,26 +15,41 @@
     <span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
     데모 데스크
   </a>
-  <!-- AI 데모 만들기를 열 때 hidden 을 지웁니다 -->
-  <nav class="topnav" aria-label="주 메뉴" hidden>
-    <a href="/" data-link data-nav="html">HTML 올리기</a>
-    <a href="/new" data-link data-nav="ask">새 데모</a>
-    <a href="/demos" data-link data-nav="demos">내 데모 <span id="demoCount"></span></a>
+  <nav class="topnav" aria-label="주 메뉴">
+    <a href="/" data-link data-nav="ask">새 데모</a>
+    <a href="/demos" data-link data-nav="demos">내 데모 <span class="count" id="demoCount"></span></a>
+    <a href="/html" data-link data-nav="html">HTML 올리기</a>
   </nav>
 </header>
 
-<main id="app" aria-live="polite"></main>
+<main id="app" aria-live="polite"><div class="loading-page" role="status"><span class="spin" aria-hidden="true"></span>불러오는 중…</div></main>
 <div id="toast" role="status"></div>
 
 <template id="t-login">
   <section class="login">
     <h1>데모 데스크</h1>
     <p>베어링 내부 툴이에요. 비밀번호를 넣어 주세요</p>
+    <p class="note" id="loginNote" hidden>로그인이 풀렸어요. 다시 들어가면 보던 화면으로 돌아가요</p>
     <form class="card login-card" id="loginForm">
       <label class="field"><span>비밀번호</span><input type="password" name="password" autocomplete="current-password" required autofocus></label>
       <p class="err" id="loginErr" hidden></p>
       <button class="btn primary lg" type="submit">들어가기</button>
     </form>
+  </section>
+</template>
+
+<template id="t-loading">
+  <div class="loading-page" role="status"><span class="spin" aria-hidden="true"></span>불러오는 중…</div>
+</template>
+
+<template id="t-oops">
+  <section class="oops">
+    <h1 id="oTitle">문제가 생겼어요</h1>
+    <p id="oMsg"></p>
+    <div class="row">
+      <button type="button" class="btn primary" id="oRetry">다시 시도</button>
+      <a class="btn outline" href="/demos" data-link>내 데모 목록</a>
+    </div>
   </section>
 </template>
 
@@ -48,14 +63,15 @@
         <textarea id="req" rows="5" placeholder="예) 학원 통합 관리 데모 만들어줘. 선생님은 휴대폰으로 수업 기록을 넣고, 학부모는 청구서를 받아 결제하고, 원장은 PC에서 수납·환불을, 본사는 캠퍼스별 월마감을 봐." required></textarea>
         <div class="ask-row">
           <div class="chips" id="fileChips"></div>
-          <label class="chip add">
+          <label class="chip add" title="PDF, PNG, JPG, WEBP, GIF · 한 개 30MB까지">
             <input type="file" id="fileInput" multiple accept="application/pdf,image/png,image/jpeg,image/webp,image/gif" class="sr">
             자료 더하기 (선택)
           </label>
           <button class="btn primary xl" type="submit" id="askSubmit">데모 만들기</button>
         </div>
-        <p class="err" id="askErr" hidden></p>
+        <p class="err" id="askErr" role="alert" hidden></p>
       </form>
+      <p class="xs center">견적 요청서·시안(PDF, 이미지)을 붙이면 그 내용대로 만들어요. 보통 10~20분 걸리고, 창을 닫아도 계속 만들어요</p>
       <div class="suggest">
         <span>이렇게도 써 보세요</span>
         <button type="button" class="chip soft" data-suggest="병원 예약·문진 앱 데모 만들어줘. 환자는 휴대폰으로 진료 예약과 사전 문진을 하고, 접수 직원은 PC에서 오늘 예약과 대기 순서를 보고, 원장은 문진 내용을 진료 전에 확인해.">병원 예약·문진 앱</button>
@@ -66,27 +82,22 @@
   </div>
   <section class="recent examples" aria-label="예시 데모">
     <div class="sec-head"><h2>이렇게 만들어져요</h2><span class="xs">눌러서 직접 넘겨 보세요</span></div>
-    <div class="grid2">
-      <a class="dcard ex" href="https://academy-demo.vercel.app/#s1" target="_blank" rel="noopener">
-        <div class="th live"><iframe src="https://academy-demo.vercel.app/#s1" title="학원 통합 관리 데모 미리보기" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
-        <div class="meta"><div class="t"><b>학원 통합 관리</b><span class="pill ok">예시</span></div><span class="s">academy-demo.vercel.app · 선생님 → 학부모 → 원장 → 본사</span></div>
-      </a>
-      <a class="dcard ex" href="https://demo-mocha-mu-45.vercel.app/#s1" target="_blank" rel="noopener">
-        <div class="th live"><iframe src="https://demo-mocha-mu-45.vercel.app/#s1" title="법인카드 관리 데모 미리보기" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
-        <div class="meta"><div class="t"><b>법인카드 관리</b><span class="pill ok">예시</span></div><span class="s">demo-mocha-mu-45.vercel.app</span></div>
-      </a>
-    </div>
+    <a class="dcard ex wide" href="https://academy-demo.vercel.app/#s1" target="_blank" rel="noopener">
+      <div class="th live"><iframe src="https://academy-demo.vercel.app/#s1" title="학원 통합 관리 데모 미리보기" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+      <div class="meta"><div class="t"><b>학원 통합 관리</b><span class="pill ok">예시</span></div><span class="s">academy-demo.vercel.app · 선생님 → 학부모 → 원장 → 본사</span></div>
+    </a>
   </section>
   <section class="recent">
     <div class="sec-head"><h2>최근 데모</h2><a href="/demos" data-link>모두 보기</a></div>
     <div class="grid3" id="recentGrid"></div>
   </section>
+  <p class="other-way">이미 만든 HTML 파일이 있나요? <a href="/html" data-link>HTML 올려서 바로 배포하기</a></p>
 </template>
 
 <template id="t-html">
   <section class="ask html-up">
     <h1>HTML만 올리세요</h1>
-    <p class="lead">Vercel에 바로 배포하고 링크를 드려요</p>
+    <p class="lead">이미 만든 HTML 파일 하나를 Vercel에 바로 배포하고 링크를 드려요</p>
     <form class="card col" id="htmlForm">
       <label class="drop" id="htmlDrop">
         <input type="file" id="htmlFile" accept=".html,.htm,text/html" class="sr">
@@ -103,12 +114,13 @@
       <a id="htmlUrl" target="_blank" rel="noopener"></a>
       <button type="button" class="btn outline" id="htmlCopy">링크 복사하기</button>
     </div>
+    <p class="other-way">파일이 없다면 <a href="/" data-link>말로 설명해서 AI로 만들기</a></p>
   </section>
 </template>
 
 <template id="t-demos">
   <section class="recent page">
-    <div class="sec-head"><h1 class="h1">내 데모</h1><a class="btn dark" href="/new" data-link>새 데모</a></div>
+    <div class="sec-head"><h1 class="h1">내 데모</h1><a class="btn dark" href="/" data-link>새 데모</a></div>
     <div class="grid3" id="allGrid"></div>
   </section>
 </template>
@@ -119,10 +131,14 @@
       <div><h1 id="bTitle"></h1><p id="bSub">창을 닫아도 계속 만들어요. 끝나면 이 화면에서 링크를 볼 수 있어요</p></div>
       <button type="button" class="btn outline" id="bStop">멈추기</button>
     </div>
-    <div class="err-banner" id="bErr" hidden>
-      <div><b id="bErrTitle"></b><p id="bErrMsg"></p></div>
-      <button type="button" class="btn primary" id="bRetry">이어서 다시 하기</button>
+    <div class="err-banner" id="bErr" role="alert" hidden>
+      <div><b id="bErrTitle"></b><p id="bErrMsg"></p><p class="keep" id="bKeep" hidden></p></div>
+      <div class="row">
+        <button type="button" class="btn outline" id="bBack" hidden>지금 판 보기</button>
+        <button type="button" class="btn primary" id="bRetry">이어서 다시 하기</button>
+      </div>
     </div>
+    <p class="net" id="bNet" role="status" hidden>연결이 잠깐 끊겼어요. 다시 연결하는 중…</p>
     <div class="split">
       <section class="panel preview" aria-label="만들어지는 데모">
         <div class="pv-empty" id="pvEmpty">
@@ -148,6 +164,7 @@
     <section class="done-hero" aria-label="배포 완료">
       <div class="dh-text">
         <h1 id="dTitle"></h1>
+        <p class="dh-note" id="dNote" hidden></p>
         <div class="url-pill">
           <span id="dUrl"></span>
           <button type="button" class="btn primary" id="dCopy">링크 복사하기</button>
@@ -171,7 +188,7 @@
             <span class="muted xs">화면 번호(#s7)를 쓰면 그 화면만 고쳐요</span>
             <button type="submit" class="btn primary lg-inline">고쳐서 다시 배포하기</button>
           </div>
-          <p class="err" id="fixErr" hidden></p>
+          <p class="err" id="fixErr" role="alert" hidden></p>
         </form>
         <details class="screens-list">
           <summary>화면 번호 보기</summary>
