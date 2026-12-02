@@ -48,7 +48,11 @@ lib/store.js      Upstash Redis
 3. 환경변수 `DESK_PASSWORD`, `ANTHROPIC_API_KEY`, `DEPLOY_TOKEN`(, 팀이면 `DEPLOY_TEAM_ID`)를 넣습니다. `.env.example` 참고.
 4. 이 툴 자체에 Vercel 로그인 잠금(Deployment Protection)을 켰다면 Protection Bypass for Automation 도 켜 주세요. 단계끼리 서로 부를 때 씁니다.
 
-로컬에서는 `vercel env pull` 후 `npm run dev`.
+로컬에서는 `vercel env pull` 후 `vercel dev`. (`package.json` 에 `dev` 스크립트를 두면 `vercel dev` 가 자기 자신을 부른다며 멈추니 두지 않습니다.)
+
+- Redis 변수가 없으면 로컬에서는 `.data/store.json` 파일에 저장합니다 (운영·미리보기 배포에서는 Redis 가 꼭 있어야 합니다).
+- `.env.local` 에 `DESK_FAKE_CLAUDE=1` 을 넣으면 Claude 키 없이 가짜 화면으로 흐름을 돌려 볼 수 있습니다 (운영에서는 무시). 배포 단계는 `DEPLOY_TOKEN` 이 있어야 합니다.
+- `npm run check` 문법 확인, `npm run check:flow` 가짜 Claude·가짜 Vercel 로 단계 전환(새로 만들기·고치기·되돌리기·멈추기·다시 시도) 확인.
 
 ## 알아 둘 것
 

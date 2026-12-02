@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vercel dev",
-    "check": "node --check lib/*.js && for f in api/*.js; do node --check $f; done"
+    "check": "for f in lib/*.js api/*.js scripts/*.js; do node --check $f || exit 1; done",
+    "check:flow": "node scripts/check-flow.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
