@@ -1,10 +1,37 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "public",
+  "functions": {
+    "api/run.js": {
+      "maxDuration": 300
+    },
+    "api/html.js": {
+      "maxDuration": 300
+    }
+  },
   "rewrites": [
-    { "source": "/v/:who", "destination": "/index.html" }
+    {
+      "source": "/d/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/demos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/new",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
-    { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
   ]
 }
