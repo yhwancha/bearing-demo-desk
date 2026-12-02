@@ -21,6 +21,10 @@
     {
       "source": "/new",
       "destination": "/index.html"
+    },
+    {
+      "source": "/html",
+      "destination": "/index.html"
     }
   ],
   "headers": [
