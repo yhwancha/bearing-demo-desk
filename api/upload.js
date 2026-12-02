@@ -12,8 +12,11 @@ export default async function handler(req, res) {
     const out = await handleUpload({
       request: req,
       body,
-      onBeforeGenerateToken: async () => ({
-        allowedContentTypes: ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'],
+      // html/ 로 시작하면 HTML 올리기의 큰 파일(배포 후 지움), 아니면 AI 데모 첨부 자료
+      onBeforeGenerateToken: async (pathname) => ({
+        allowedContentTypes: pathname.startsWith('html/')
+          ? ['text/html']
+          : ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'],
         maximumSizeInBytes: 30 * 1024 * 1024,
         addRandomSuffix: true,
       }),
