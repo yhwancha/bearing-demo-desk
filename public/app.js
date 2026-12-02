@@ -338,7 +338,8 @@ function renderList() {
 }
 
 /* ---------- HTML 올리기 ---------- */
-const HTML_MAX = 4 * 1024 * 1024;
+const HTML_MAX = 30 * 1024 * 1024;
+const HTML_INLINE_MAX = 4 * 1024 * 1024; // 이보다 크면 Blob 에 먼저 올리고 주소만 보냄 (Vercel 함수 요청 한도 4.5MB)
 
 function renderHtml() {
   mount('html');
@@ -354,7 +355,7 @@ function renderHtml() {
     if (!f || btn.disabled) return;
     err.hidden = true;
     if (!/\.html?$/i.test(f.name)) return fail('HTML 파일(.html)만 올릴 수 있어요');
-    if (f.size > HTML_MAX) return fail('HTML 파일은 4MB까지 올릴 수 있어요');
+    if (f.size > HTML_MAX) return fail(`HTML 파일은 30MB까지 올릴 수 있어요 (이 파일은 ${mb(f.size)})`);
     file = f;
     done.hidden = true;
     $('#htmlFileName').textContent = f.name;
@@ -381,9 +382,14 @@ function renderHtml() {
     btn.disabled = true;
     btn.textContent = '배포하는 중…';
     try {
-      const body = { name: name.value.trim(), html: await file.text() };
-      // 따옴표·줄바꿈이 많으면 보낼 때 커지므로 실제로 보내는 크기도 봅니다.
-      if (new Blob([JSON.stringify(body)]).size > 4.4 * 1024 * 1024) throw new Error('파일이 너무 커요. 이미지를 줄여서 다시 올려 주세요');
+      let body = { name: name.value.trim(), html: await file.text() };
+      // 따옴표·줄바꿈이 많으면 보낼 때 커지므로 실제로 보내는 크기로 봅니다. 크면 Blob 을 거쳐 보냅니다.
+      if (new Blob([JSON.stringify(body)]).size > HTML_INLINE_MAX) {
+        btn.textContent = '파일 올리는 중…';
+        const blob = await upload(`html/${body.name || 'page'}.html`, file, { access: 'public', handleUploadUrl: '/api/upload', contentType: 'text/html' });
+        body = { name: body.name, blobUrl: blob.url };
+        btn.textContent = '배포하는 중…';
+      }
       const send = (extra) => api('/api/html', { method: 'POST', body: { ...body, ...extra } });
       let out;
       try {
