@@ -13,8 +13,10 @@ function ourBlobUrl(raw) {
   let u;
   try { u = new URL(String(raw)); } catch { return null; }
   if (u.protocol !== 'https:' || !u.hostname.endsWith('.public.blob.vercel-storage.com')) return null;
-  const store = (process.env.BLOB_STORE_ID || '').replace(/^store_/, '').toLowerCase();
-  if (store && !u.hostname.startsWith(`${store}.`)) return null;
+  // 저장소 ID 는 BLOB_STORE_ID, 없으면 토큰(vercel_blob_rw_<저장소ID>_…)에서 읽습니다.
+  const fromToken = (process.env.BLOB_READ_WRITE_TOKEN || '').split('_')[3] || '';
+  const store = (process.env.BLOB_STORE_ID || fromToken).replace(/^store_/, '').toLowerCase();
+  if (!store || !u.hostname.startsWith(`${store}.`)) return null;
   if (!u.pathname.startsWith('/html/')) return null;
   return u.toString();
 }
